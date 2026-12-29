@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>RGN Apps | RGN Laboratory</title>
+    <meta name="theme-color" content="#080808" />
+    <link rel="icon" href="logo.png" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;900&family=Chakra+Petch:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #080808;
+        --fg: #f4f4f4;
+        --mute: #9a9a9a;
+        --line: #ffffff26;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        background: var(--bg);
+        color: var(--fg);
+        font:
+          17px/1.6 "Chakra Petch",
+          sans-serif;
+        overflow-x: hidden;
+      }
+      h1,
+      h2,
+      h3,
+      .brand {
+        font-family: Orbitron, sans-serif;
+        line-height: 1.15;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      :focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 4px;
+      }
+      canvas {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+      }
+      nav {
+        position: fixed;
+        top: 0;
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 14px 5vw;
+        background: #080808cc;
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--line);
+        z-index: 5;
+      }
+      .brand {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        font-weight: 900;
+      }
+      .brand img {
+        width: 34px;
+      }
+      nav div {
+        display: flex;
+        gap: 22px;
+      }
+      .hero {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        align-content: center;
+        text-align: center;
+        padding: 90px 20px 40px;
+        position: relative;
+      }
+      .core {
+        position: relative;
+        width: min(380px, 72vw);
+        aspect-ratio: 1;
+        perspective: 800px;
+        margin-bottom: 34px;
+      }
+      .core img {
+        width: 100%;
+        filter: drop-shadow(0 0 22px #ffffff66);
+        transition: transform 0.15s;
+        animation: pulse 4s ease-in-out infinite;
+      }
+      .ring {
+        position: absolute;
+        inset: -8%;
+        border: 1px dashed var(--line);
+        border-radius: 50%;
+        animation: spin 40s linear infinite;
+      }
+      .ring + .ring {
+        inset: -18%;
+        border-style: solid;
+        border-color: #ffffff12;
+        animation-direction: reverse;
+      }
+      .ring::after {
+        content: "✦";
+        position: absolute;
+        top: -13px;
+        left: 50%;
+      }
+      h1 {
+        font-size: clamp(2.3rem, 8vw, 5.5rem);
+        font-weight: 900;
+        text-shadow: 0 0 30px #ffffff55;
+      }
+      .hero p {
+        color: var(--mute);
+        max-width: 52ch;
+        margin: 16px auto 28px;
+      }
+      .btn {
+        display: inline-block;
+        padding: 13px 28px;
+        border: 1px solid var(--fg);
+        font:
+          500 0.9rem Orbitron,
+          sans-serif;
+        clip-path: polygon(
+          12px 0,
+          100% 0,
+          100% calc(100% - 12px),
+          calc(100% - 12px) 100%,
+          0 100%,
+          0 12px
+        );
+        transition: 0.25s;
+        background: none;
+        color: var(--fg);
+        cursor: pointer;
+      }
+      .btn:hover,
+      .btn[aria-pressed="true"] {
+        background: var(--fg);
+        color: #000;
+        box-shadow: 0 0 24px #fff8;
+      }
+      .big {
+        position: absolute;
+        font-size: clamp(80px, 18vw, 260px);
+        color: #ffffff0a;
+        pointer-events: none;
+        z-index: -1;
+      }
+      .marquee {
+        border-block: 1px solid var(--line);
+        overflow: hidden;
+        white-space: nowrap;
+        padding: 14px 0;
+        font-family: Orbitron;
+      }
+      .marquee span {
+        display: inline-block;
+        animation: move 25s linear infinite;
+      }
+      section {
+        padding: 100px 5vw;
+        max-width: 1200px;
+        margin: auto;
+      }
+      h2 {
+        font-size: clamp(1.6rem, 4vw, 2.6rem);
+        margin-bottom: 24px;
+      }
+      .filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 36px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 22px;
+      }
+      .card {
+        border: 1px solid var(--line);
+        border-radius: 26px;
+        padding: 28px;
+        background: linear-gradient(150deg, #161616, #0a0a0a);
+        position: relative;
+        overflow: hidden;
+        transition:
+          transform 0.15s,
+          border-color 0.3s;
+      }
+      .card:hover {
+        border-color: #fff;
+      }
+      .card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          200px at var(--x, 50%) var(--y, -50%),
+          #ffffff22,
+          transparent
+        );
+      }
+      .card img {
+        width: 64px;
+        opacity: 0.4;
+        margin-bottom: 20px;
+        transition: 0.6s;
+      }
+      .card:hover img {
+        opacity: 1;
+        transform: rotate(90deg);
+      }
+      .card h3 {
+        font-size: 1.05rem;
+        margin-bottom: 8px;
+      }
+      .card p {
+        color: var(--mute);
+        margin-bottom: 16px;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        padding: 40px 5vw;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 24px;
+        justify-content: space-between;
+        color: var(--mute);
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @keyframes move {
+        to {
+          transform: translateX(-50%);
+        }
+      }
+      @keyframes pulse {
+        50% {
+          filter: drop-shadow(0 0 46px #ffffffaa);
+        }
+      }
+      @media (max-width: 600px) {
+        nav div a:last-child {
+          display: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <nav>
+      <a class="brand" href="#top"><img src="logo.png" alt="" />RGN Apps</a>
+      <div>
+        <a href="#apps">Apps</a><a href="https://rgnlabs.in">RGN Laboratory</a>
+      </div>
+    </nav>
+    <header class="hero" id="top">
+      <div class="core" data-speed=".25">
+        <i class="ring"></i><i class="ring"></i
+        ><img id="emblem" src="logo.png" alt="RGN emblem" />
+      </div>
+      <h1>RGN Apps</h1>
+      <p>
+        Apps for desktop, web and mobile from RGN Laboratory. Technology that
+        serves people.
+      </p>
+      <a class="btn" href="#apps">Browse apps</a>
+    </header>
+    <div class="marquee" aria-hidden="true"><span id="mq"></span></div>
+    <section id="apps">
+      <b class="big" data-speed="-.15" aria-hidden="true">APPS</b>
+      <h2>Choose your platform</h2>
+      <div class="filters"></div>
+      <div class="grid" aria-live="polite"></div>
+    </section>
+    <footer>
+      <span>© 2026 RGN Laboratory. All rights reserved.</span
+      ><span
+        ><a href="https://github.com/RGN-Laboratory">GitHub</a> &nbsp;
+        <a href="https://www.youtube.com/channel/UCIAyoK1GlqSmgLBmbyxE0JA"
+          >YouTube</a
+        ></span
+      >
+    </footer>
+    <script>
+      /* ADD YOUR APPS HERE. platform: "Desktop", "Web" or "Mobile". Leave url "" until released. */
+      const APPS = [
+        {
+          name: "Desktop app",
+          platform: "Desktop",
+          text: "A new tool for your computer is on the way.",
+          url: "",
+        },
+        {
+          name: "Web app",
+          platform: "Web",
+          text: "Something to open right in your browser.",
+          url: "",
+        },
+        {
+          name: "Mobile app",
+          platform: "Mobile",
+          text: "A companion for your phone is coming.",
+          url: "",
+        },
+      ];
+      const $ = (s) => document.querySelector(s),
+        still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+      const LOGO = $("#emblem").src,
+        grid = $(".grid"),
+        bar = $(".filters");
+      function show(f) {
+        grid.innerHTML = "";
+        APPS.filter((a) => f == "All" || a.platform == f).forEach((a) => {
+          const d = document.createElement("article");
+          d.className = "card";
+          d.innerHTML =
+            `<img src="${LOGO}" alt=""><h3>${a.name}</h3><p>${a.platform}. ${a.text}</p>` +
+            (a.url
+              ? `<a class="btn" style="position:relative" href="${a.url}">Open app</a>`
+              : '<strong style="position:relative">Coming soon</strong>');
+          d.onpointermove = (e) => {
+            const r = d.getBoundingClientRect(),
+              x = e.clientX - r.left,
+              y = e.clientY - r.top;
+            d.style.setProperty("--x", x + "px");
+            d.style.setProperty("--y", y + "px");
+            if (!still)
+              d.style.transform = `perspective(700px) rotateX(${(0.5 - y / r.height) * 8}deg) rotateY(${(x / r.width - 0.5) * 8}deg)`;
+          };
+          d.onpointerleave = () => (d.style.transform = "");
+          grid.append(d);
+        });
+      }
+      ["All", "Desktop", "Web", "Mobile"].forEach((f) => {
+        const b = document.createElement("button");
+        b.className = "btn";
+        b.textContent = f;
+        b.setAttribute("aria-pressed", f == "All");
+        b.onclick = () => {
+          [...bar.children].forEach((c) =>
+            c.setAttribute("aria-pressed", c == b),
+          );
+          show(f);
+        };
+        bar.append(b);
+      });
+      show("All");
+      $("#mq").textContent =
+        "Explore ✦ Experiment ✦ Engineer ✦ Innovate ✦ ".repeat(12);
+      const cv = $("#sky"),
+        c = cv.getContext("2d");
+      let W,
+        H,
+        mx = 0,
+        my = 0;
+      const stars = Array.from({ length: 170 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        z: Math.random(),
+      }));
+      function size() {
+        W = cv.width = innerWidth;
+        H = cv.height = innerHeight;
+        if (still) draw(0);
+      }
+      function draw(t) {
+        c.clearRect(0, 0, W, H);
+        c.fillStyle = "#fff";
+        for (const s of stars) {
+          const x = (s.x * W + mx * s.z * 30 + W) % W,
+            y = (((s.y * H - scrollY * s.z * 0.4 + my * s.z * 30) % H) + H) % H;
+          c.globalAlpha =
+            0.2 + s.z * 0.6 * (0.6 + 0.4 * Math.sin(t / 700 + s.x * 20));
+          c.fillRect(x, y, s.z * 2.2, s.z * 2.2);
+        }
+        if (!still) requestAnimationFrame(draw);
+      }
+      addEventListener("resize", size);
+      size();
+      if (!still) {
+        requestAnimationFrame(draw);
+        addEventListener("pointermove", (e) => {
+          mx = e.clientX / W - 0.5;
+          my = e.clientY / H - 0.5;
+          $("#emblem").style.transform =
+            `rotateY(${mx * 30}deg) rotateX(${-my * 30}deg)`;
+        });
+        addEventListener(
+          "scroll",
+          () =>
+            document
+              .querySelectorAll("[data-speed]")
+              .forEach(
+                (el) =>
+                  (el.style.transform = `translateY(${scrollY * el.dataset.speed}px)`),
+              ),
+          { passive: true },
+        );
+      }
+    </script>
+  </body>
+</html>
